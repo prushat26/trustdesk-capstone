@@ -1,0 +1,6 @@
+services:
+  trustdesk:
+    build: .
+    ports: ["8000:8000"]
+    env_file: [.env]
+    volumes: ["./var:/app/var", "./data:/app/data"]

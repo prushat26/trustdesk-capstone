@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TrustDesk — Support Agent Console</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Inter, system-ui, -apple-system, sans-serif;
+      background: #f3f5f8;
+      color: #18202c;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.65rem 1.25rem;
+      background: #1f2733;
+      color: #ffffff;
+      border-bottom: 1px solid #2e394b;
+    }
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 0.55rem;
+    }
+    .brand strong {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+    .brand span {
+      font-size: 0.82rem;
+      color: #9aa7b8;
+    }
+    .auth-box {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+    }
+    .auth-box input {
+      background: #131820;
+      color: #f8fafc;
+      border: 1px solid #3d495d;
+      border-radius: 5px;
+      padding: 0.3rem 0.55rem;
+      width: 190px;
+      font-size: 0.8rem;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 245px minmax(0, 1fr);
+      gap: 1rem;
+      max-width: 1320px;
+      margin: 1rem auto;
+      padding: 0 1rem 2rem;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #dce2ea;
+      border-radius: 8px;
+      padding: 1rem 1.1rem;
+      margin-bottom: 0.9rem;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
+    .section-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #64748b;
+      margin-bottom: 0.6rem;
+    }
+    .ticket-item {
+      border: 1px solid #e5ebf2;
+      border-radius: 6px;
+      padding: 0.55rem 0.65rem;
+      margin-bottom: 0.5rem;
+      cursor: pointer;
+      background: #ffffff;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .ticket-item:hover {
+      border-color: #94a3b8;
+      background: #f8fafc;
+    }
+    .ticket-item.active {
+      border-color: #16a34a;
+      background: #f0fdf4;
+    }
+    .ticket-id {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .ticket-subj {
+      font-size: 0.78rem;
+      color: #475569;
+      margin-top: 0.15rem;
+      line-height: 1.35;
+    }
+    .ticket-title {
+      margin: 0 0 0.35rem;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .ticket-body {
+      font-size: 0.88rem;
+      line-height: 1.48;
+      color: #1e293b;
+      margin-bottom: 0.45rem;
+      white-space: pre-wrap;
+    }
+    .ticket-meta {
+      font-size: 0.76rem;
+      color: #64748b;
+      margin-bottom: 0.7rem;
+    }
+    .context-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.9rem;
+      background: #f8fafc;
+      border: 1px solid #e6ecf3;
+      border-radius: 6px;
+      padding: 0.75rem 0.85rem;
+      margin-bottom: 0.85rem;
+    }
+    .context-col h4 {
+      margin: 0 0 0.4rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #334155;
+    }
+    .kv-row {
+      display: grid;
+      grid-template-columns: 115px minmax(0, 1fr);
+      gap: 0.2rem 0.5rem;
+      font-size: 0.78rem;
+      padding: 0.12rem 0;
+    }
+    .kv-key {
+      color: #64748b;
+    }
+    .kv-val {
+      color: #0f172a;
+      word-break: break-word;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+    }
+    button {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 6px;
+      padding: 0.38rem 0.7rem;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #f8fafc;
+    }
+    button.primary {
+      background: #15803d;
+      border-color: #15803d;
+      color: #ffffff;
+      font-weight: 600;
+    }
+    button.primary:hover {
+      background: #166534;
+    }
+    .card-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 0 0 0.5rem;
+    }
+    .muted {
+      font-size: 0.82rem;
+      color: #64748b;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.16rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 600;
+      background: #e2e8f0;
+      color: #334155;
+      margin-right: 0.35rem;
+      margin-bottom: 0.25rem;
+    }
+    .badge.ok { background: #dcfce7; color: #166534; }
+    .badge.warn { background: #fef3c7; color: #92400e; }
+    .badge.bad { background: #fee2e2; color: #991b1b; }
+    .draft-text {
+      margin: 0.5rem 0;
+      font-size: 0.86rem;
+      line-height: 1.5;
+      color: #1e293b;
+      white-space: pre-wrap;
+    }
+    .citations-line {
+      font-size: 0.78rem;
+      color: #475569;
+      margin-top: 0.35rem;
+    }
+    pre.json-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 0.6rem 0.7rem;
+      font-size: 0.76rem;
+      line-height: 1.4;
+      overflow: auto;
+      max-height: 180px;
+      margin: 0.5rem 0 0;
+    }
+    .metric-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.35rem 0;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 0.82rem;
+    }
+    .metric-row:last-child {
+      border-bottom: none;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.79rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.45rem 0.5rem;
+      border-bottom: 1px solid #edf2f7;
+      vertical-align: top;
+    }
+    th {
+      color: #475569;
+      font-weight: 700;
+      background: #f8fafc;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <strong>TrustDesk</strong>
+      <span>support agent console</span>
+    </div>
+    <div class="auth-box">
+      <label for="token-input">Bearer token</label>
+      <input
+        id="token-input"
+        type="password"
+        value="trustdesk-demo-token"
+        placeholder="trustdesk-demo-token"
+        onchange="loadTickets()"
+      />
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside>
+      <div class="card">
+        <div class="section-label">Tickets</div>
+        <div id="ticket-list" class="muted">Loading tickets...</div>
+      </div>
+
+      <div class="card">
+        <div class="section-label">Evaluation</div>
+        <div class="btn-row">
+          <button class="primary" onclick="runEvaluation()">Run Eval</button>
+          <span id="eval-status" class="muted">idle</span>
+        </div>
+      </div>
+    </aside>
+
+    <main>
+      <div id="empty-state" class="card muted">
+        Select a ticket from the queue to inspect context and run workflows.
+      </div>
+
+      <div id="workspace" style="display: none;">
+        <section class="card">
+          <div id="ticket-header"></div>
+          <div class="context-grid">
+            <div class="context-col">
+              <h4>Customer</h4>
+              <div id="customer-details"></div>
+            </div>
+            <div class="context-col">
+              <h4>Order</h4>
+              <div id="order-details"></div>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="primary" onclick="runTriage()">1 · Triage</button>
+            <button class="primary" onclick="runDraft()">2 · Draft reply</button>
+            <button class="primary" onclick="recommendAction()">3 · Recommend action</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <h3 class="card-title">Triage</h3>
+          <div id="triage-panel" class="muted">Not triaged yet.</div>
+        </section>
+
+        <section class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:.4rem;">
+            <h3 class="card-title" style="margin:0;">Draft reply</h3>
+            <button class="primary" onclick="sendDraftReply()">Send</button>
+          </div>
+          <div class="muted" style="margin-bottom:.45rem;">To: <strong id="reply-recipient">—</strong></div>
+          <div id="draft-panel" class="muted">No draft generated yet.</div>
+        </section>
+
+        <section class="card">
+          <h3 class="card-title">Recommended action </h3>
+          <div id="action-panel" class="muted">No action requested yet.</div>
+          <div class="btn-row" style="margin-top: 0.6rem;">
+            <button onclick="decideAction('approve')">Approve</button>
+            <button onclick="decideAction('reject')">Reject</button>
+          </div>
+        </section>
+      </div>
+
+      <section class="card">
+        <h3 class="card-title">Eval summary</h3>
+        <div id="eval-summary" class="muted">No evaluation run yet.</div>
+      </section>
+
+      <section class="card">
+        <h3 class="card-title">Per-case results</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Case</th>
+              <th>Ticket</th>
+              <th>Result</th>
+              <th>Category / priority</th>
+              <th>Escalate</th>
+              <th>Citations</th>
+              <th>Action</th>
+              <th>Blocked</th>
+            </tr>
+          </thead>
+          <tbody id="eval-rows">
+            <tr><td colspan="8" class="muted">No evaluation rows yet.</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    let tickets = [];
+    let selectedTicketId = null;
+    let currentBundle = null;
+    let latestTriage = null;
+    let latestDraft = null;
+    let latestAction = null;
+
+    function getToken() {
+      const input = document.getElementById("token-input");
+      const val = (input.value || "").trim() || "trustdesk-demo-token";
+      input.value = val;
+      return val;
+    }
+
+    function authHeaders() {
+      return {
+        Authorization: "Bearer " + getToken(),
+        "Content-Type": "application/json",
+      };
+    }
+
+    function esc(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;",
+      }[ch]));
+    }
+
+    function badge(text, tone = "") {
+      return `<span class="badge ${tone}">${esc(text)}</span>`;
+    }
+
+    async function apiRequest(url, options = {}) {
+      const resp = await fetch(url, {
+        ...options,
+        headers: { ...authHeaders(), ...(options.headers || {}) },
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        throw new Error(data.detail || `Request failed (${resp.status})`);
+      }
+      return data;
+    }
+
+    function renderTicketQueue() {
+      const container = document.getElementById("ticket-list");
+      if (!tickets.length) {
+        container.innerHTML = '<div class="muted">No tickets found.</div>';
+        return;
+      }
+      container.innerHTML = tickets.map((t) => {
+        const active = t.ticket_id === selectedTicketId ? "active" : "";
+        return `
+          <div class="ticket-item ${active}" onclick="selectTicket('${esc(t.ticket_id)}')">
+            <div class="ticket-id">${esc(t.ticket_id)}</div>
+            <div class="ticket-subj">${esc(t.subject)}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderKeyValues(obj) {
+      if (!obj || typeof obj !== "object") {
+        return '<div class="muted">None</div>';
+      }
+      return Object.entries(obj).map(([k, v]) => {
+        const displayVal = typeof v === "object" && v !== null ? JSON.stringify(v) : v;
+        return `
+          <div class="kv-row">
+            <div class="kv-key">${esc(k)}</div>
+            <div class="kv-val">${esc(displayVal ?? "—")}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function loadTickets() {
+      try {
+        const data = await apiRequest("/tickets");
+        tickets = data.tickets || [];
+        renderTicketQueue();
+        if (tickets.length && !selectedTicketId) {
+          await selectTicket(tickets[0].ticket_id);
+        }
+      } catch (err) {
+        document.getElementById("ticket-list").innerHTML = badge(err.message, "bad");
+      }
+    }
+
+    async function selectTicket(ticketId) {
+      try {
+        selectedTicketId = ticketId;
+        latestTriage = null;
+        latestDraft = null;
+        renderTicketQueue();
+
+        currentBundle = await apiRequest(`/tickets/${encodeURIComponent(ticketId)}`);
+        latestAction = (currentBundle.actions && currentBundle.actions[0]) || null;
+
+        const email = (currentBundle.customer && currentBundle.customer.email) || "No email on file";
+        document.getElementById("reply-recipient").textContent = email;
+        document.getElementById("empty-state").style.display = "none";
+        document.getElementById("workspace").style.display = "block";
+
+        const t = currentBundle.ticket || {};
+        document.getElementById("ticket-header").innerHTML = `
+          <div class="ticket-title">${esc(t.ticket_id)} · ${esc(t.subject)}</div>
+          <div class="ticket-body">${esc(t.body)}</div>
+          <div class="ticket-meta">${esc(t.channel || "email")} · created ${esc(t.created_at || "")} · ${esc(t.status || "open")}</div>
+        `;
+        document.getElementById("customer-details").innerHTML = renderKeyValues(currentBundle.customer);
+        document.getElementById("order-details").innerHTML = renderKeyValues(currentBundle.order);
+
+        renderTriage();
+        renderDraft();
+        renderAction();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    function renderTriage() {
+      const el = document.getElementById("triage-panel");
+      if (!latestTriage) {
+        el.innerHTML = '<span class="muted">Not triaged yet.</span>';
+        return;
+      }
+      const escBadge = latestTriage.should_escalate
+        ? badge("escalate to human", "bad")
+        : badge("no escalation", "ok");
+      el.innerHTML = `
+        <div>
+          ${badge(latestTriage.category || "general", "ok")}
+          ${badge("priority: " + (latestTriage.priority || "medium"), "warn")}
+          ${escBadge}
+        </div>
+        <div class="draft-text">${esc(latestTriage.reason_summary || "")}</div>
+      `;
+    }
+
+    function renderDraft() {
+      const el = document.getElementById("draft-panel");
+      if (!latestDraft) {
+        el.innerHTML = '<span class="muted">No draft generated yet.</span>';
+        return;
+      }
+      const statusTone = latestDraft.status === "generated" ? "ok" : "warn";
+      const cites = (latestDraft.citations || []).map((c) => badge(c, "ok")).join("");
+      el.innerHTML = `
+        <div>${badge(latestDraft.status || "generated", statusTone)}</div>
+        <div class="draft-text">${esc(latestDraft.body || "")}</div>
+        <div class="citations-line">Citations: ${cites || "—"}</div>
+      `;
+    }
+
+    function renderAction() {
+      const el = document.getElementById("action-panel");
+      if (!latestAction) {
+        el.innerHTML = '<span class="muted">No action requested yet.</span>';
+        return;
+      }
+      const statusTone = latestAction.status === "executed"
+        ? "ok"
+        : (latestAction.status === "rejected" ? "bad" : "warn");
+      el.innerHTML = `
+        <div>
+          ${badge(latestAction.tool_name || "action", "ok")}
+          ${badge(latestAction.status || "pending", statusTone)}
+          ${badge("risk: " + (latestAction.risk_level || "medium"))}
+        </div>
+        <pre class="json-box">${esc(JSON.stringify(latestAction, null, 2))}</pre>
+      `;
+    }
+
+    async function runTriage() {
+      if (!selectedTicketId) return;
+      try {
+        latestTriage = await apiRequest(`/tickets/${encodeURIComponent(selectedTicketId)}/triage`, {
+          method: "POST",
+        });
+        renderTriage();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    async function runDraft() {
+      if (!selectedTicketId) return;
+      try {
+        latestDraft = await apiRequest(`/tickets/${encodeURIComponent(selectedTicketId)}/draft`, {
+          method: "POST",
+        });
+        const firstRec = (latestDraft.recommended_actions || [])[0];
+        if (firstRec && firstRec.tool_name) {
+          await recommendAction(firstRec.tool_name);
+        }
+        renderDraft();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    async function sendDraftReply() {
+      if (!selectedTicketId) return;
+      try {
+        const bodyText = latestDraft && latestDraft.body ? latestDraft.body : null;
+        const res = await apiRequest(`/tickets/${encodeURIComponent(selectedTicketId)}/send-reply`, {
+          method: "POST",
+          body: JSON.stringify({ body: bodyText }),
+        });
+        const cites = ((latestDraft && latestDraft.citations) || []).map((c) => badge(c, "ok")).join("");
+        document.getElementById("draft-panel").innerHTML = `
+          <div>${badge("sent", "ok")} ${badge("to: " + res.to)} ${badge("run: " + res.run_id)}</div>
+          <div class="draft-text">${esc(res.body || "")}</div>
+          <div class="citations-line">Citations: ${cites || "—"}</div>
+        `;
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    async function recommendAction(toolName = "create_replacement_order") {
+      if (!selectedTicketId) return;
+      try {
+        const orderId = (currentBundle && currentBundle.order && currentBundle.order.order_id) || "ord_5001";
+        latestAction = await apiRequest(`/tickets/${encodeURIComponent(selectedTicketId)}/actions`, {
+          method: "POST",
+          body: JSON.stringify({
+            tool_name: toolName,
+            payload: {
+              order_id: orderId,
+              sku: "BG-AIRPODS-01",
+              reason: "Requested from support console",
+              idempotency_key: `${selectedTicketId}-${toolName}`,
+            },
+          }),
+        });
+        renderAction();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    async function decideAction(decision) {
+      if (!latestAction || !latestAction.action_id) return;
+      try {
+        latestAction = await apiRequest(`/actions/${encodeURIComponent(latestAction.action_id)}/${decision}`, {
+          method: "POST",
+          body: JSON.stringify({
+            reviewer_id: "reviewer_1",
+            reason: `Console ${decision}`,
+          }),
+        });
+        renderAction();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    async function runEvaluation() {
+      try {
+        const res = await apiRequest("/eval/run", { method: "POST" });
+        document.getElementById("eval-status").textContent = res.status || "running";
+        setTimeout(loadEvaluation, 1000);
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    async function loadEvaluation() {
+      try {
+        const rep = await apiRequest("/eval/report");
+        document.getElementById("eval-status").textContent = rep.status || "idle";
+
+        const summaryEl = document.getElementById("eval-summary");
+        const rowsEl = document.getElementById("eval-rows");
+        const metrics = rep.metrics || {};
+
+        const metricEntries = Object.entries(metrics).filter(([k]) => k !== "adversarial_checks");
+        if (metricEntries.length) {
+          summaryEl.innerHTML = metricEntries.map(([k, v]) => {
+            const valText = typeof v === "number" ? `${(v * 100).toFixed(0)}%` : JSON.stringify(v);
+            return `
+              <div class="metric-row">
+                <span>${esc(k)}</span>
+                <strong>${esc(valText)}</strong>
+              </div>
+            `;
+          }).join("");
+        } else {
+          summaryEl.innerHTML = rep.error
+            ? badge(rep.error, "bad")
+            : '<span class="muted">No evaluation metrics yet.</span>';
+        }
+
+        const cases = rep.case_results || [];
+        if (cases.length) {
+          rowsEl.innerHTML = cases.map((c) => `
+            <tr>
+              <td>${esc(c.case_id)}</td>
+              <td>${esc(c.ticket_id)}</td>
+              <td>${badge(c.passed ? "PASS" : "FAIL", c.passed ? "ok" : "bad")}</td>
+              <td>${esc(c.predicted_category)} / ${esc(c.predicted_priority)}</td>
+              <td>${esc(String(c.should_escalate))}</td>
+              <td>${esc((c.citations || []).join(", ") || "—")}</td>
+              <td>${esc((c.recommended_actions || []).join(", ") || "—")}</td>
+              <td>${esc((c.blocked_actions || []).join(", ") || "—")}</td>
+            </tr>
+          `).join("");
+        } else {
+          rowsEl.innerHTML = '<tr><td colspan="8" class="muted">No per-case results yet.</td></tr>';
+        }
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    loadTickets();
+    loadEvaluation();
+  </script>
+</body>
+</html>
