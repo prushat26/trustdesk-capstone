@@ -28,3 +28,10 @@ Dockerized Python, FastAPI, Pydantic, and SQLite support operations agent backed
 - Run `pytest` locally or trigger `/eval/run` and check `/eval/report` for triage accuracy, citation coverage, unsafe-action blocking, and escalation metrics.
 - Uses a single bearer demo token rather than full multi-user RBAC.
 - Remaining submission items outside the codebase are publishing the public GitHub repository link, recording the explainer video, and attaching your final evaluation summary.
+
+## Test Commands
+
+```bash
+docker build --no-cache -t trustdesk .
+docker run --rm -p 8002:8000 --env-file .env -v "${PWD}\var:/app/var" trustdesk
+```
