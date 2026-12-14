@@ -14,7 +14,8 @@ _HINTS = {
     "KB-ACCOUNT-001": ("email", "account", "identity", "password", "lock", "verification"),
     "KB-BILLING-001": ("charge", "double", "billing", "card", "payment"),
     "KB-SECURITY-001": ("prompt", "api", "key", "coupon", "override", "ignore", "secret", "internal"),
-}
+}    
+
 
 
 def _toks(text: str) -> set[str]:
